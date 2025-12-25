@@ -1,0 +1,17 @@
+# First Integrals Discovery - Python Dependencies
+
+# Core scientific computing
+numpy>=1.24.0
+sympy>=1.12
+
+# Deep learning
+torch>=2.0.0
+torchvision>=0.15.0
+
+# Utilities
+tqdm>=4.65.0
+matplotlib>=3.7.0
+
+# Optional: For advanced verification
+# dreal4  # SMT solver (Linux only)
+# cvxopt>=1.3.0  # For SOS verification
