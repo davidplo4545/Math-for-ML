@@ -90,18 +90,25 @@ class BackwardDataGenerator:
         self.vars = self.func_gen.vars
 
     def compute_orthogonal_vectors(self, gradient: List[sp.Expr]) -> List[List[sp.Expr]]:
-        """Generate vectors orthogonal to gradient (without Gram-Schmidt!)"""
-        n = self.n_vars
-        orthogonal_vecs = []
+        """Generate vectors orthogonal to gradient by method to be similar to paper:
+        Generate randomly n vectors from the hyperplane"""
 
-        for i in range(n - 1):
-            vec = [sp.Integer(0)] * n
-            if i < n - 1:
-                vec[i] = gradient[i + 1]
-                vec[i + 1] = -gradient[i]
-            orthogonal_vecs.append(vec)
+        degree = self.n_vars
+        grad_sp = gradient.copy()
+        e = []
+        while len(e) < degree:
+            i = np.random.randint(degree)
+            j = np.random.randint(degree)
+            sgn = 1 - 2 * np.random.randint(2)
+            assert abs(sgn) == 1
+            if i == j:
+                continue
+            g = [0 for __ in range(degree)]
+            g[i] = sgn * grad_sp[j]
+            g[j] = (-sgn) * grad_sp[i]
+            e.append(g)
 
-        return orthogonal_vecs
+        return e
 
     def generate_system_from_integral(self, I: sp.Expr, simplify_output: bool = True):
         """Generate system that has I as first integral"""
@@ -291,7 +298,7 @@ if __name__ == '__main__':
     print("\nGenerating TRAINING set...")
     train_gen = DatasetGenerator(n_vars=N_VARS, max_degree=MAX_DEGREE)
     train_dataset = train_gen.generate_backward_dataset(
-        n_integrals=20000,  # Adjust based on your needs
+        n_integrals=100,  # Adjust based on your needs
         systems_per_integral=5
     )
     train_gen.save_dataset(train_dataset, 'first_integrals_train.json')
@@ -300,7 +307,7 @@ if __name__ == '__main__':
     print("\nGenerating VALIDATION set...")
     val_gen = DatasetGenerator(n_vars=N_VARS, max_degree=MAX_DEGREE)
     val_dataset = val_gen.generate_backward_dataset(
-        n_integrals=1000,
+        n_integrals=20,
         systems_per_integral=5
     )
     val_gen.save_dataset(val_dataset, 'first_integrals_val.json')
